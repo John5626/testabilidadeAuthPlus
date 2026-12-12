@@ -52,7 +52,7 @@ pwsh -File research/estudo_regressoes/scripts/run-gate.ps1 -RunId replication-00
 python research/estudo_regressoes/scripts/analyze-results.py --run-id replication-001 --tables-only --output-dir outputs/replication-001
 ```
 
-N3 must remain invalid; do not retroactively correct its transformation. A reproduction may reveal environmental, timing, or classification differences: preserve those differences and document them in an addendum. Do not overwrite the original records in `p1p3-20261103`.
+N3 must remain invalid; do not retroactively correct its transformation. A reproduction may reveal environmental, timing, or classification differences: preserve those differences and document them in an addendum.
 
 To reproduce the historical campaign, prepare dependencies in `research/experimento/frontend-historico/` and execute from the repository root:
 
@@ -66,6 +66,6 @@ The historical runner writes to `research/evidencias/mutacoes/`; use a disposabl
 
 The exported copies were anonymized: paths, product identifiers, private revisions, and example data were replaced. The logo was replaced with a neutral image, and the external font was removed. These changes alter the bytes and may affect presentation and execution time. A passing nominal run of the export, when available, checks the package rather than constituting a new measurement for the paper. For available provenance data, see [source-to-export hash mappings](provenance/source-export-hashes.json). For recorded verification outputs, see [nominal test validation](provenance/validation-nominal.txt), [historical test validation](provenance/validation-historical.txt), and [static analysis validation](provenance/validation-analyze.txt).
 
-Hashes in the CSV files and protocol describe the original collected sources. [`provenance/source-export-hashes.json`](provenance/source-export-hashes.json) distinguishes the original hashes from the exported bytes. No repository-wide `SHA256SUMS` manifest is included in this export. The anonymized protocol is **not byte-for-byte identical** to the originally frozen document.
+Hashes in the CSV files and protocol describe the original collected sources. [`provenance/source-export-hashes.json`](provenance/source-export-hashes.json) distinguishes the original hashes from the exported bytes.
 
 Shared storage is an in-memory fake. The gate was run locally, and the workflow is a reference only. The evaluation did not use physical devices, native secure storage, real services, hosted CI, or deployment. It does not establish a causal superiority of widget tests or the application's general security.
