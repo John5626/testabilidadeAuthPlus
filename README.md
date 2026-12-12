@@ -1,36 +1,37 @@
 # Anonymous research artifact — Flutter authentication testing
 
-Pacote de avaliação de configurações cumulativas de teste de autenticação Flutter. Contém código executável, testes, protocolos e cópias de resultados coletados.
-## Estrutura
+Evaluation package for cumulative Flutter authentication test configurations. It contains executable code, tests, protocols, and copies of the collected results.
 
-| Pasta | Conteúdo |
+## Repository structure
+
+| Directory or file | Contents |
 | --- | --- |
-| `frontend/` | Base nominal do novo conjunto e testes de S0/S1/S2; teste de saneamento separado |
-| `research/estudo_regressoes/` | Protocolo, catálogo N1–N8, desvios, scripts, CSV, logs, patches, restaurações e resultados do gate |
-| `research/evidencias/` | Matrizes e registros históricos F1–F8, separados do conjunto novo |
-| `research/experimento/frontend-historico/` | Base histórica com a guarda temporal, anterior à correção de persistência |
-| `research/experimento/executar_mutacoes.ps1` | Executor histórico F1–F8 para a base histórica, não para a nominal atual |
-| `workflow-reference/` | Workflow de referência inspecionado; não foi executado em CI hospedada |
-| `provenance/` | Correspondência de hashes entre fontes privadas e exportação; regras de anonimização |
-| `scripts/` | Verificação local de integridade e resultados |
-| `outputs/` | Resultados recalculados a partir dos CSVs exportados |
+| `frontend/` | Nominal baseline for the new fault set and S0/S1/S2 tests; separate baseline conformance test |
+| `research/estudo_regressoes/` | Protocol, N1–N8 catalog, deviations, scripts, CSV files, logs, patches, restorations, and gate results |
+| `research/evidencias/` | Historical F1–F8 matrices and records, kept separate from the new set |
+| `research/experimento/frontend-historico/` | Historical baseline with the temporal guard, before the persistence correction |
+| `research/experimento/executar_mutacoes.ps1` | Historical F1–F8 mutation runner for the historical baseline, **not** the current nominal baseline |
+| `workflow-reference/` | Inspected reference workflow; it was not executed in hosted CI |
+| `provenance/` | Hash mapping between private source artifacts and the export; anonymization rules |
+| `scripts/` | Local integrity and results verification |
+| `outputs/` | Results recomputed from the exported CSV files |
 
-## Conferir os resultados sem executar Flutter
+## Verify the results without running Flutter
 
-Requer Python 3.10 ou superior, sem pacotes adicionais. A partir da raiz:
+Requires Python 3.10 or later, with no additional packages. From the repository root:
 
 ```powershell
 python scripts/verify_artifact.py
 python research/estudo_regressoes/scripts/analyze-results.py --tables-only --output-dir outputs/recomputed
 ```
 
-Esperado: 33 execuções nominais (três aquecimentos e 30 medidas), 11 cruzamentos válidos com três repetições cada, N3 inválida e oito restaurações. S0/S1 detectam 2/2 variantes válidas aplicáveis; S2 detecta 7/7, acrescentando N1/N2/N6/N7/N8. O gate local bloqueou as sete válidas. As oportunidades de detecção são diferentes; não se trata de comparação percentual sob denominador comum.
+Expected results: 33 nominal executions (three warm-up runs and 30 measured runs), 11 valid variant–configuration pairings with three repetitions each, one invalid variant (N3), and eight restorations. S0 and S1 detect 2/2 valid applicable variants; S2 detects 7/7, adding N1, N2, N6, N7, and N8. The local gate blocked all seven valid variants. Detection opportunities differ between configurations, so these are **not percentages computed over a common denominator**.
 
-Medianas de duração externa: 9.298 / 9.327,5 / 9.345 ms. Resultados históricos: 8/12 → 12/12 efeitos e 3/8 → 8/8 falhas. Os dois conjuntos não devem ser somados.
+Median external execution times: 9,298 / 9,327.5 / 9,345 ms. Historical results: 8/12 → 12/12 observable effects and 3/8 → 8/8 detected faults. **Do not combine the two fault sets.**
 
-## Executar a base nominal exportada
+## Run the exported nominal baseline
 
-Ambiente registrado na coleta: Windows 10.0.26300, Flutter 3.47.0 e Dart 3.13.0. Requer Flutter e acesso às dependências do `pubspec.lock` (ou cache local).
+Environment recorded during data collection: Windows 10.0.26300, Flutter 3.47.0, and Dart 3.13.0. Requires Flutter and access to the dependencies recorded in `pubspec.lock` (or a local dependency cache).
 
 ```powershell
 cd frontend
@@ -38,11 +39,11 @@ flutter pub get
 flutter test --no-pub test/studyapp_flow_controller_test.dart test/cotb_authentication_testability_test.dart test/cotb_obsolete_response_conformance_test.dart test/cotb_widget_regression_test.dart --reporter expanded
 ```
 
-São esperados 27 testes. O teste `cotb_persistence_failure_conformance_test.dart` é saneamento da base e não integra esses 27.
+Expected: 27 passing tests. `cotb_persistence_failure_conformance_test.dart` is a separate baseline conformance check and is **not** part of these 27 tests.
 
-## Repetir a campanha em uma cópia de trabalho
+## Repeat the campaign in a working copy
 
-Requer PowerShell 7, Flutter/Dart e Git disponível para `git diff --no-index`, sem necessidade de histórico original. Prepare dependências em `frontend/` antes. Estes comandos modificam temporariamente os arquivos da cópia e os restauram; execute numa cópia descartável do pacote e use identificadores novos:
+Requires PowerShell 7, Flutter/Dart, and Git for `git diff --no-index`; the original Git history is not required. Prepare dependencies in `frontend/` first. The following commands temporarily modify files in the working copy and then restore them. Run them in a disposable copy of the package and use new run identifiers:
 
 ```powershell
 pwsh -File research/estudo_regressoes/scripts/run-nominal.ps1 -RunId replication-001
@@ -51,20 +52,20 @@ pwsh -File research/estudo_regressoes/scripts/run-gate.ps1 -RunId replication-00
 python research/estudo_regressoes/scripts/analyze-results.py --run-id replication-001 --tables-only --output-dir outputs/replication-001
 ```
 
-N3 deve permanecer inválida; não corrija sua transformação retrospectivamente. Uma reprodução pode encontrar diferenças ambientais, de tempo ou classificação: preserve-as e registre um adendo. Não substitua os registros originais em `p1p3-20261103`.
+N3 must remain invalid; do not retroactively correct its transformation. A reproduction may reveal environmental, timing, or classification differences: preserve those differences and document them in an addendum. Do not overwrite the original records in `p1p3-20261103`.
 
-Para o histórico, prepare dependências em `research/experimento/frontend-historico/` e execute da raiz:
+To reproduce the historical campaign, prepare dependencies in `research/experimento/frontend-historico/` and execute from the repository root:
 
 ```powershell
 pwsh -File research/experimento/executar_mutacoes.ps1 -Worktree ./research/experimento/frontend-historico
 ```
 
-O executor histórico grava em `research/evidencias/mutacoes/`; utilize uma cópia descartável para preservar os registros fornecidos. Essa base é diferente da nominal N1–N8.
+The historical runner writes to `research/evidencias/mutacoes/`; use a disposable copy to preserve the supplied records. This baseline differs from the nominal baseline used for N1–N8.
 
-## Limites e proveniência
+## Limitations and provenance
 
-As cópias foram anonimizadas: caminhos, identificadores do produto, revisões privadas e dados de exemplo foram substituídos. O logo foi substituído por imagem neutra; a fonte tipográfica externa foi removida. Isso modifica os bytes e pode afetar apresentação e tempo. A aprovação nominal da exportação, quando disponível, é uma checagem do pacote, não nova medição do artigo. Consulte [proveniência](provenance/ANONYMIZATION.md) e [validação](VALIDATION.md).
+The exported copies were anonymized: paths, product identifiers, private revisions, and example data were replaced. The logo was replaced with a neutral image, and the external font was removed. These changes alter the bytes and may affect presentation and execution time. A passing nominal run of the export, when available, checks the package rather than constituting a new measurement for the paper. For available provenance data, see [source-to-export hash mappings](provenance/source-export-hashes.json). For recorded verification outputs, see [nominal test validation](provenance/validation-nominal.txt), [historical test validation](provenance/validation-historical.txt), and [static analysis validation](provenance/validation-analyze.txt).
 
-Hashes nos CSVs e no protocolo descrevem as fontes da coleta original. `source-export-hashes.json` distingue esses hashes dos bytes exportados; `SHA256SUMS` identifica os arquivos atuais. O protocolo anonimizado não é byte a byte o documento originalmente congelado.
+Hashes in the CSV files and protocol describe the original collected sources. [`provenance/source-export-hashes.json`](provenance/source-export-hashes.json) distinguishes the original hashes from the exported bytes. No repository-wide `SHA256SUMS` manifest is included in this export. The anonymized protocol is **not byte-for-byte identical** to the originally frozen document.
 
-O armazenamento compartilhado é falso e em memória. O gate foi executado localmente; o workflow é apenas referência. Não houve dispositivo, armazenamento seguro nativo, serviços reais, CI hospedada ou deploy. Não se demonstra superioridade causal de widgets nem segurança geral da aplicação.
+Shared storage is an in-memory fake. The gate was run locally, and the workflow is a reference only. The evaluation did not use physical devices, native secure storage, real services, hosted CI, or deployment. It does not establish a causal superiority of widget tests or the application's general security.
